@@ -1,0 +1,32 @@
+appId: com.screenstudio.recorder
+productName: Screen Studio
+copyright: Copyright © 2026 Screen Studio
+
+directories:
+  output: dist
+  buildResources: assets
+
+files:
+  - src/**/*
+  - assets/icon.png
+  - assets/icon.ico
+  - package.json
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+  icon: assets/icon.ico
+  artifactName: "ScreenStudio-${version}-${arch}-${target}.${ext}"
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Screen Studio

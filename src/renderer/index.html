@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="km">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data: blob: file:; media-src 'self' blob: file:; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com data:; script-src 'self';"
+    />
+    <title>Screen Studio — កម្មវិធីថតអេក្រង់កុំព្យូទ័រ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <span class="brand-dot"></span>
+          </span>
+          <div class="brand-text">
+            <h1 class="brand-title" data-i18n="appName">Screen Studio</h1>
+          </div>
+        </div>
+
+        <nav class="view-tabs" aria-label="Primary">
+          <button
+            type="button"
+            id="tabStudio"
+            class="view-tab active"
+            data-view="studio"
+            aria-pressed="true"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="14" rx="2" />
+              <path d="M8 20h8M12 18v2" />
+            </svg>
+            <span data-i18n="navStudio">ស្ទូឌីយោថត</span>
+          </button>
+          <button
+            type="button"
+            id="tabLibrary"
+            class="view-tab"
+            data-view="library"
+            aria-pressed="false"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2" />
+              <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none" />
+            </svg>
+            <span data-i18n="navLibrary">បណ្ណាល័យវីដេអូ</span>
+            <span id="libraryCountBadge" class="count-badge" hidden>0</span>
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button
+            type="button"
+            id="btnLangToggle"
+            class="lang-toggle"
+            title="Switch Khmer / English"
+            aria-label="Switch language"
+          >
+            <span class="lang-pill" data-lang-option="km">ខ្មែរ</span>
+            <span class="lang-pill" data-lang-option="en">EN</span>
+          </button>
+
+          <button
+            type="button"
+            id="btnTopOpenFolder"
+            class="icon-btn"
+            data-i18n-title="btnOpenFolder"
+            aria-label="Open recordings folder"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="btnOpenSettings"
+            class="icon-btn"
+            data-i18n-title="btnSettings"
+            aria-label="Settings"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Studio Workspace View -->
+      <main id="studioView" class="workspace">
+        <div class="studio-grid">
+          <!-- Preview Stage -->
+          <section class="monitor-stage" aria-label="Live preview">
+            <div class="monitor-frame">
+              <canvas id="previewCanvas" width="1280" height="720"></canvas>
+
+              <!-- Top-left Monitor HUD -->
+              <div class="monitor-hud" id="monitorHud" hidden>
+                <span class="hud-state-badge" id="hudStateBadge">
+                  <span class="hud-dot"></span>
+                  <span id="hudStateText">LIVE</span>
+                </span>
+                <span class="hud-source-name" id="hudSourceName"></span>
+                <span class="hud-spec" id="hudSpec">1080p · 30 FPS</span>
+                <span class="hud-zoom" id="hudZoom" hidden>2.0×</span>
+              </div>
+
+              <!-- Empty State Overlay -->
+              <div class="stage-empty" id="stageEmpty">
+                <div class="stage-empty-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.6">
+                    <rect x="2" y="4" width="20" height="14" rx="2.5" />
+                    <path d="M8 20h8M12 18v2" />
+                    <circle cx="12" cy="11" r="2.6" />
+                  </svg>
+                </div>
+                <h2 class="stage-empty-title" data-i18n="stageEmptyTitle">
+                  ជ្រើសរើសអេក្រង់ ឬ បង្អួចដើម្បីចាប់ផ្តើម
+                </h2>
+                <p class="stage-empty-desc" data-i18n="stageEmptyDesc">
+                  អ្នកអាចថតពេញអេក្រង់ បង្អួចកម្មវិធី សំឡេងម៉ាស៊ីន មីក្រូហ្វូន និងកាមេរ៉ា Webcam ព្រមគ្នា។
+                </p>
+                <button type="button" id="btnStageChooseSource" class="btn btn-primary">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="2" y="4" width="20" height="14" rx="2" />
+                    <path d="M8 20h8M12 18v2" />
+                  </svg>
+                  <span data-i18n="btnChooseSource">ជ្រើសរើសអេក្រង់ / បង្អួច</span>
+                </button>
+              </div>
+
+              <!-- Countdown Overlay -->
+              <div class="countdown-overlay" id="countdownOverlay" hidden>
+                <div class="countdown-ring">
+                  <span id="countdownNumber">3</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Studio Control Rail -->
+          <aside class="control-rail scroller" aria-label="Recording controls">
+            <!-- Capture Source -->
+            <section class="rail-section">
+              <div class="section-header">
+                <h2 class="section-title" data-i18n="sectionSource">ប្រភពអេក្រង់</h2>
+              </div>
+              <div class="source-summary">
+                <div class="source-chip" id="selectedSourceLabel" data-i18n="statusNoSource">
+                  សូមជ្រើសរើសអេក្រង់ ឬ បង្អួច
+                </div>
+                <button type="button" id="btnChooseSource" class="btn btn-secondary btn-full">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="13" rx="2" />
+                    <path d="M8 20h8M12 17v3" />
+                  </svg>
+                  <span id="btnChooseSourceText" data-i18n="btnChooseSource">ជ្រើសរើសអេក្រង់ / បង្អួច</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- Audio Mixer -->
+            <section class="rail-section">
+              <div class="section-header">
+                <h2 class="section-title" data-i18n="sectionAudio">សំឡេង</h2>
+              </div>
+
+              <div class="control-group">
+                <label class="toggle-row" for="toggleSystemAudio">
+                  <span class="toggle-label">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                      <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" />
+                    </svg>
+                    <span data-i18n="labelSystemAudio">សំឡេងម៉ាស៊ីន (System Audio)</span>
+                  </span>
+                  <input type="checkbox" id="toggleSystemAudio" class="switch-input" checked />
+                </label>
+                <div class="vu-track" aria-hidden="true">
+                  <div class="vu-fill" id="vuSystem"></div>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <label class="toggle-row" for="toggleMic">
+                  <span class="toggle-label">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <rect x="9" y="2" width="6" height="12" rx="3" />
+                      <path d="M5 10a7 7 0 0 0 14 0M12 19v3M8 22h8" />
+                    </svg>
+                    <span data-i18n="labelMic">មីក្រូហ្វូន (Microphone)</span>
+                  </span>
+                  <input type="checkbox" id="toggleMic" class="switch-input" checked />
+                </label>
+                <div class="vu-track" aria-hidden="true">
+                  <div class="vu-fill" id="vuMic"></div>
+                </div>
+                <div class="field-row" id="micDeviceRow">
+                  <label class="sr-only" for="selectMicDevice" data-i18n="labelMicDevice">Microphone</label>
+                  <select id="selectMicDevice" class="studio-select"></select>
+                </div>
+              </div>
+            </section>
+
+            <!-- Webcam PiP -->
+            <section class="rail-section">
+              <div class="section-header">
+                <h2 class="section-title" data-i18n="sectionWebcam">កាមេរ៉ា Webcam (PiP)</h2>
+              </div>
+
+              <label class="toggle-row" for="toggleWebcam">
+                <span class="toggle-label">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M23 7l-7 5 7 5V7z" />
+                    <rect x="1" y="5" width="15" height="14" rx="2" />
+                  </svg>
+                  <span data-i18n="labelWebcamToggle">បើកកាមេរ៉ា Webcam លើអេក្រង់</span>
+                </span>
+                <input type="checkbox" id="toggleWebcam" class="switch-input" />
+              </label>
+
+              <div id="webcamOptions" class="webcam-options" hidden>
+                <div class="field-row">
+                  <label class="field-label" for="selectWebcamDevice" data-i18n="labelWebcamDevice">ជ្រើសរើសកាមេរ៉ា</label>
+                  <select id="selectWebcamDevice" class="studio-select"></select>
+                </div>
+
+                <div class="field-row">
+                  <span class="field-label" data-i18n="labelWebcamPosition">ទីតាំងកាមេរ៉ា</span>
+                  <div class="corner-grid" role="group" aria-label="Webcam position">
+                    <button type="button" class="seg-btn" data-pip-pos="top-left" data-i18n="posTopLeft">លើ-ឆ្វេង</button>
+                    <button type="button" class="seg-btn" data-pip-pos="top-right" data-i18n="posTopRight">លើ-ស្តាំ</button>
+                    <button type="button" class="seg-btn" data-pip-pos="bottom-left" data-i18n="posBottomLeft">ក្រោម-ឆ្វេង</button>
+                    <button type="button" class="seg-btn active" data-pip-pos="bottom-right" data-i18n="posBottomRight">ក្រោម-ស្តាំ</button>
+                  </div>
+                </div>
+
+                <div class="field-split">
+                  <div class="field-row">
+                    <span class="field-label" data-i18n="labelWebcamShape">រាងកាមេរ៉ា</span>
+                    <div class="seg-row" role="group" aria-label="Webcam shape">
+                      <button type="button" class="seg-btn active" data-pip-shape="rounded" data-i18n="shapeRounded">ជ្រុងមូល</button>
+                      <button type="button" class="seg-btn" data-pip-shape="circle" data-i18n="shapeCircle">រង្វង់</button>
+                    </div>
+                  </div>
+                  <div class="field-row">
+                    <span class="field-label" data-i18n="labelWebcamSize">ទំហំកាមេរ៉ា</span>
+                    <div class="seg-row" role="group" aria-label="Webcam size">
+                      <button type="button" class="seg-btn" data-pip-size="small" data-i18n="sizeSmall">តូច</button>
+                      <button type="button" class="seg-btn active" data-pip-size="medium" data-i18n="sizeMedium">មធ្យម</button>
+                      <button type="button" class="seg-btn" data-pip-size="large" data-i18n="sizeLarge">ធំ</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Mouse Zoom (In / Out) -->
+            <section class="rail-section">
+              <div class="section-header">
+                <h2 class="section-title" data-i18n="sectionZoom">ពង្រីក / បង្រួមតាម Mouse (Zoom)</h2>
+                <span class="zoom-readout" id="zoomReadout">1.0×</span>
+              </div>
+
+              <div class="zoom-live-bar">
+                <button
+                  type="button"
+                  id="btnZoomOut"
+                  class="btn btn-secondary btn-sm zoom-step-btn"
+                  data-i18n-title="btnZoomOut"
+                  aria-label="Zoom out"
+                >
+                  −
+                </button>
+                <input
+                  type="range"
+                  id="sliderZoom"
+                  class="zoom-slider"
+                  min="1"
+                  max="4"
+                  step="0.1"
+                  value="1"
+                  aria-label="Zoom level"
+                />
+                <button
+                  type="button"
+                  id="btnZoomIn"
+                  class="btn btn-secondary btn-sm zoom-step-btn"
+                  data-i18n-title="btnZoomIn"
+                  aria-label="Zoom in"
+                >
+                  +
+                </button>
+                <button
+                  type="button"
+                  id="btnZoomReset"
+                  class="btn btn-secondary btn-sm"
+                  data-i18n="btnZoomReset"
+                >
+                  1×
+                </button>
+              </div>
+
+              <label class="toggle-row" for="toggleZoomFollow">
+                <span class="toggle-label">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="M21 21l-4.35-4.35M11 8v6M8 11h6" />
+                  </svg>
+                  <span data-i18n="labelZoomFollow">ដើរតាមទស្សន៍ទ្រនិច Mouse</span>
+                </span>
+                <input type="checkbox" id="toggleZoomFollow" class="switch-input" checked />
+              </label>
+
+              <div class="field-split">
+                <div class="field-row">
+                  <span class="field-label" data-i18n="labelZoomPreset">កម្រិតពង្រីកលំនាំដើម</span>
+                  <div class="seg-row" role="group" aria-label="Default zoom preset">
+                    <button type="button" class="seg-btn" data-zoom-preset="1.5">1.5×</button>
+                    <button type="button" class="seg-btn active" data-zoom-preset="2">2×</button>
+                    <button type="button" class="seg-btn" data-zoom-preset="2.5">2.5×</button>
+                    <button type="button" class="seg-btn" data-zoom-preset="3">3×</button>
+                  </div>
+                </div>
+                <div class="field-row">
+                  <label class="field-label" for="selectZoomSmoothness" data-i18n="labelZoomSmoothness">ល្បឿនរលូន</label>
+                  <select id="selectZoomSmoothness" class="studio-select">
+                    <option value="snappy" data-i18n="smoothSnappy">លឿន</option>
+                    <option value="smooth" selected data-i18n="smoothSmooth">រលូន</option>
+                    <option value="cinematic" data-i18n="smoothCinematic">យឺតស្អាត</option>
+                  </select>
+                </div>
+              </div>
+
+              <p class="rail-tip" data-i18n="zoomTip">
+                ប្រើ Ctrl+Shift+Z ដើម្បីពង្រីក/បង្រួមពេលកំពុងថត ឬរំកិលកង់ Mouse លើអេក្រង់មើលជាមុន។
+              </p>
+
+              <div class="rail-subdivider"></div>
+
+              <label class="toggle-row" for="toggleClickHighlight">
+                <span class="toggle-label">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <circle cx="12" cy="12" r="4" />
+                  </svg>
+                  <span data-i18n="labelClickHighlight">រង្វង់ Highlight ពេលចុច Mouse</span>
+                </span>
+                <input type="checkbox" id="toggleClickHighlight" class="switch-input" checked />
+              </label>
+
+              <label class="toggle-row" for="toggleCursorHalo">
+                <span class="toggle-label">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="6" />
+                    <circle cx="12" cy="12" r="10" stroke-dasharray="3 3" />
+                  </svg>
+                  <span data-i18n="labelCursorHalo">រង្វង់ពន្លឺតាម Mouse ជានិច្ច (Halo)</span>
+                </span>
+                <input type="checkbox" id="toggleCursorHalo" class="switch-input" />
+              </label>
+
+              <div class="color-row">
+                <span class="field-label" data-i18n="labelHighlightColor">ពណ៌រង្វង់ Highlight</span>
+                <div class="color-swatches" role="group" aria-label="Highlight color">
+                  <button type="button" class="color-swatch active" data-highlight-color="#f59e0b" style="--swatch:#f59e0b" aria-label="Amber"></button>
+                  <button type="button" class="color-swatch" data-highlight-color="#ef4444" style="--swatch:#ef4444" aria-label="Crimson"></button>
+                  <button type="button" class="color-swatch" data-highlight-color="#10b981" style="--swatch:#10b981" aria-label="Emerald"></button>
+                  <button type="button" class="color-swatch" data-highlight-color="#38bdf8" style="--swatch:#38bdf8" aria-label="Sky"></button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Quality & Timing -->
+            <section class="rail-section">
+              <div class="section-header">
+                <h2 class="section-title" data-i18n="sectionQuality">គុណភាពវីដេអូ</h2>
+              </div>
+
+              <div class="field-split">
+                <div class="field-row">
+                  <label class="field-label" for="selectResolution" data-i18n="labelResolution">កម្រិតភាពច្បាស់</label>
+                  <select id="selectResolution" class="studio-select">
+                    <option value="720p">720p HD</option>
+                    <option value="1080p" selected>1080p Full HD</option>
+                    <option value="1440p">1440p QHD</option>
+                    <option value="native" data-i18n="resNative">ដើម (Native)</option>
+                  </select>
+                </div>
+
+                <div class="field-row">
+                  <label class="field-label" for="selectFps" data-i18n="labelFps">អត្រាហ្វ្រេម (FPS)</label>
+                  <select id="selectFps" class="studio-select">
+                    <option value="24">24 FPS</option>
+                    <option value="30" selected>30 FPS</option>
+                    <option value="60">60 FPS</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-split">
+                <div class="field-row">
+                  <label class="field-label" for="selectFormat" data-i18n="labelFormat">ទ្រង់ទ្រាយឯកសារ</label>
+                  <select id="selectFormat" class="studio-select">
+                    <option value="mp4" selected>MP4</option>
+                    <option value="webm">WebM</option>
+                  </select>
+                </div>
+
+                <div class="field-row">
+                  <label class="field-label" for="selectCountdown" data-i18n="labelCountdown">រាប់ថយក្រោយមុនថត</label>
+                  <select id="selectCountdown" class="studio-select">
+                    <option value="0" data-i18n="countdownOff">បិទ</option>
+                    <option value="3" selected data-i18n="countdown3">3 វិនាទី</option>
+                    <option value="5" data-i18n="countdown5">5 វិនាទី</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+          </aside>
+        </div>
+
+        <!-- Bottom Broadcast Transport Dock -->
+        <footer class="transport-dock">
+          <div class="transport-left">
+            <span class="status-indicator" id="statusIndicator" data-state="idle">
+              <span class="status-dot"></span>
+              <span id="statusText" data-i18n="statusNoSource">សូមជ្រើសរើសអេក្រង់ ឬ បង្អួច</span>
+            </span>
+          </div>
+
+          <div class="transport-center">
+            <div class="timer-readout">
+              <span id="timerValue" class="timer-digits">00:00:00</span>
+              <span id="sizeValue" class="size-digits" hidden>0 B</span>
+            </div>
+
+            <div class="transport-buttons">
+              <button
+                type="button"
+                id="btnPauseResume"
+                class="btn btn-secondary btn-transport"
+                hidden
+              >
+                <svg id="iconPause" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                  <rect x="6" y="5" width="4" height="14" rx="1" />
+                  <rect x="14" y="5" width="4" height="14" rx="1" />
+                </svg>
+                <svg id="iconResume" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" hidden aria-hidden="true">
+                  <polygon points="7 5 19 12 7 19 7 5" />
+                </svg>
+                <span id="btnPauseResumeText" data-i18n="btnPause">ផ្អាក</span>
+              </button>
+
+              <button
+                type="button"
+                id="btnRecordToggle"
+                class="btn btn-record btn-transport"
+                disabled
+              >
+                <span class="rec-symbol" id="recSymbol" aria-hidden="true"></span>
+                <span id="btnRecordText" data-i18n="btnRecord">ចាប់ផ្តើមថត</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="transport-right">
+            <div class="hotkey-hints">
+              <span class="hotkey-item">
+                <kbd id="kbdStartStop">Ctrl+Shift+R</kbd>
+                <span data-i18n="hotkeyRecordHint">ចាប់ផ្តើម / បញ្ឈប់</span>
+              </span>
+              <span class="hotkey-item">
+                <kbd id="kbdPauseResume">Ctrl+Shift+P</kbd>
+                <span data-i18n="hotkeyPauseHint">ផ្អាក / បន្ត</span>
+              </span>
+              <span class="hotkey-item">
+                <kbd id="kbdZoomToggle">Ctrl+Shift+Z</kbd>
+                <span data-i18n="hotkeyZoomHint">ពង្រីក / បង្រួម</span>
+              </span>
+            </div>
+          </div>
+        </footer>
+      </main>
+
+      <!-- Recordings Library View -->
+      <main id="libraryView" class="library-view scroller" hidden>
+        <div class="library-container">
+          <div class="library-header">
+            <div>
+              <h2 class="library-title" data-i18n="libraryTitle">បណ្ណាល័យវីដេអូដែលបានថត</h2>
+              <p class="library-subtitle" data-i18n="librarySubtitle">
+                មើល ប្តូរឈ្មោះ ឬ បើកវីដេអូដែលបានរក្សាទុកលើកុំព្យូទ័ររបស់អ្នក
+              </p>
+            </div>
+            <div class="library-actions">
+              <button type="button" id="btnRefreshLibrary" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
+                  <polyline points="21 3 21 8 16 8" />
+                </svg>
+                <span data-i18n="btnRefresh">ផ្ទុកឡើងវិញ</span>
+              </button>
+              <button type="button" id="btnLibraryOpenFolder" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
+                </svg>
+                <span data-i18n="btnOpenFolder">បើកថតឯកសារ</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="libraryEmpty" class="library-empty" hidden>
+            <div class="stage-empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6">
+                <rect x="3" y="5" width="18" height="14" rx="2" />
+                <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none" />
+              </svg>
+            </div>
+            <h3 data-i18n="libraryEmptyTitle">មិនទាន់មានវីដេអូនៅឡើយទេ</h3>
+            <p data-i18n="libraryEmptyDesc">វីដេអូដែលអ្នកថតនឹងបង្ហាញនៅទីនេះដោយស្វ័យប្រវត្តិ។</p>
+          </div>
+
+          <div id="libraryGrid" class="library-grid"></div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Native Modal Dialog: Source Picker -->
+    <dialog id="sourceDialog" class="studio-dialog dialog-lg" closedby="any" aria-labelledby="sourceDialogTitle">
+      <div class="dialog-header">
+        <h1 id="sourceDialogTitle" class="dialog-title" data-i18n="sourceDialogTitle">
+          ជ្រើសរើសអេក្រង់ ឬ បង្អួចកម្មវិធី
+        </h1>
+        <div class="dialog-header-actions">
+          <button type="button" id="btnRefreshSources" class="icon-btn" data-i18n-title="btnRefresh" aria-label="Refresh sources">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
+              <polyline points="21 3 21 8 16 8" />
+            </svg>
+          </button>
+          <form method="dialog">
+            <button type="submit" class="icon-btn" aria-label="Close">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="source-tabs" role="tablist">
+        <button type="button" class="source-tab active" data-source-tab="screen" role="tab" aria-selected="true" data-i18n="tabScreens">
+          អេក្រង់ទាំងមូល
+        </button>
+        <button type="button" class="source-tab" data-source-tab="window" role="tab" aria-selected="false" data-i18n="tabWindows">
+          បង្អួចកម្មវិធី
+        </button>
+      </div>
+
+      <div id="sourceGrid" class="source-grid scroller"></div>
+    </dialog>
+
+    <!-- Native Modal Dialog: Settings -->
+    <dialog id="settingsDialog" class="studio-dialog dialog-md" closedby="any" aria-labelledby="settingsDialogTitle">
+      <div class="dialog-header">
+        <h1 id="settingsDialogTitle" class="dialog-title" data-i18n="settingsDialogTitle">ការកំណត់កម្មវិធី</h1>
+        <form method="dialog">
+          <button type="submit" class="icon-btn" aria-label="Close">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <form id="settingsForm" class="dialog-body" method="dialog">
+        <div class="field-row">
+          <label class="field-label" for="inputOutputDir" data-i18n="labelOutputDir">ទីតាំងរក្សាទុកវីដេអូ</label>
+          <div class="input-with-btn">
+            <input type="text" id="inputOutputDir" class="studio-input" readonly />
+            <button type="button" id="btnBrowseFolder" class="btn btn-secondary" data-i18n="btnBrowseFolder">
+              ជ្រើសរើសថត...
+            </button>
+          </div>
+        </div>
+
+        <label class="checkbox-row" for="checkMinimizeOnRecord">
+          <input type="checkbox" id="checkMinimizeOnRecord" />
+          <span data-i18n="labelMinimizeOnRecord">បង្រួមផ្ទាំងកម្មវិធីដោយស្វ័យប្រវត្តិពេលចាប់ផ្តើមថត</span>
+        </label>
+
+        <div class="settings-divider"></div>
+
+        <h2 class="settings-subtitle" data-i18n="labelHotkeysTitle">ផ្លូវកាត់ក្តារចុច (Global Hotkeys)</h2>
+        <div class="field-split">
+          <div class="field-row">
+            <label class="field-label" for="inputHotkeyStartStop" data-i18n="labelHotkeyStartStop">
+              ចាប់ផ្តើម / បញ្ឈប់ការថត
+            </label>
+            <input type="text" id="inputHotkeyStartStop" class="studio-input mono" />
+          </div>
+          <div class="field-row">
+            <label class="field-label" for="inputHotkeyPauseResume" data-i18n="labelHotkeyPauseResume">
+              ផ្អាក / បន្តការថត
+            </label>
+            <input type="text" id="inputHotkeyPauseResume" class="studio-input mono" />
+          </div>
+        </div>
+        <div class="field-row">
+          <label class="field-label" for="inputHotkeyZoomToggle" data-i18n="labelHotkeyZoomToggle">
+            ពង្រីក / បង្រួមតាម Mouse
+          </label>
+          <input type="text" id="inputHotkeyZoomToggle" class="studio-input mono" />
+        </div>
+
+        <div class="dialog-footer">
+          <button type="submit" value="cancel" class="btn btn-secondary" data-i18n="btnCancel">បោះបង់</button>
+          <button type="submit" value="save" class="btn btn-primary" autofocus data-i18n="btnSave">រក្សាទុក</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Native Modal Dialog: Video Player -->
+    <dialog id="playerDialog" class="studio-dialog dialog-xl" closedby="any" aria-labelledby="playerDialogTitle">
+      <div class="dialog-header">
+        <h1 id="playerDialogTitle" class="dialog-title" data-i18n="playerDialogTitle">ចាក់មើលវីដេអូ</h1>
+        <div class="dialog-header-actions">
+          <button type="button" id="btnPlayerReveal" class="btn btn-secondary btn-sm" data-i18n="btnReveal">
+            បង្ហាញក្នុងថត
+          </button>
+          <form method="dialog">
+            <button type="submit" class="icon-btn" aria-label="Close">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="player-wrap">
+        <video id="playerVideo" controls playsinline></video>
+      </div>
+
+      <!-- Built-in Short Video Trimmer -->
+      <section class="trim-panel" id="trimPanel">
+        <div class="trim-header">
+          <div class="trim-title-group">
+            <h2 class="trim-title" data-i18n="trimSectionTitle">កាត់តវីដេអូខ្លីៗ (Trim Clip)</h2>
+            <span class="trim-duration-pill">
+              <span data-i18n="labelTrimDuration">រយៈពេល</span>:
+              <strong id="trimDurationText">00:00.0</strong>
+            </span>
+          </div>
+          <div class="trim-header-actions">
+            <button type="button" id="btnPreviewTrim" class="btn btn-secondary btn-sm" data-i18n="btnPreviewTrim">
+              មើលផ្នែកដែលជ្រើស
+            </button>
+            <button type="button" id="btnSaveTrim" class="btn btn-primary btn-sm" data-i18n="btnSaveTrim">
+              រក្សាទុកវីដេអូដែលបានកាត់
+            </button>
+          </div>
+        </div>
+
+        <div class="trim-visual-bar" aria-hidden="true">
+          <div class="trim-selection-fill" id="trimSelectionFill"></div>
+        </div>
+
+        <div class="trim-controls-grid">
+          <div class="trim-field">
+            <div class="trim-field-top">
+              <label class="field-label" for="sliderTrimStart">
+                <span data-i18n="labelTrimStart">ចាប់ផ្តើម</span>:
+                <strong id="trimStartText" class="mono">00:00.0</strong>
+              </label>
+              <button type="button" id="btnSetTrimStart" class="link-btn" data-i18n="btnSetStartNow">
+                យកពេលបច្ចុប្បន្ន
+              </button>
+            </div>
+            <input type="range" id="sliderTrimStart" class="trim-range" min="0" max="10" step="0.1" value="0" />
+          </div>
+
+          <div class="trim-field">
+            <div class="trim-field-top">
+              <label class="field-label" for="sliderTrimEnd">
+                <span data-i18n="labelTrimEnd">បញ្ចប់</span>:
+                <strong id="trimEndText" class="mono">00:00.0</strong>
+              </label>
+              <button type="button" id="btnSetTrimEnd" class="link-btn" data-i18n="btnSetEndNow">
+                យកពេលបច្ចុប្បន្ន
+              </button>
+            </div>
+            <input type="range" id="sliderTrimEnd" class="trim-range" min="0" max="10" step="0.1" value="10" />
+          </div>
+        </div>
+
+        <div id="trimProgressWrap" class="trim-progress-wrap" hidden>
+          <span id="trimProgressLabel" data-i18n="trimmingProgress">កំពុងកាត់តវីដេអូ...</span>
+          <div class="trim-progress-track">
+            <div id="trimProgressBar" class="trim-progress-fill"></div>
+          </div>
+        </div>
+      </section>
+    </dialog>
+
+    <!-- Native Modal Dialog: Rename Recording -->
+    <dialog id="renameDialog" class="studio-dialog dialog-sm" closedby="any" aria-labelledby="renameDialogTitle">
+      <div class="dialog-header">
+        <h1 id="renameDialogTitle" class="dialog-title" data-i18n="renameDialogTitle">ប្តូរឈ្មោះវីដេអូ</h1>
+        <form method="dialog">
+          <button type="submit" class="icon-btn" aria-label="Close">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </form>
+      </div>
+      <form id="renameForm" class="dialog-body" method="dialog">
+        <div class="field-row">
+          <input
+            type="text"
+            id="inputRename"
+            class="studio-input"
+            data-i18n-placeholder="renamePlaceholder"
+            autofocus
+            required
+          />
+        </div>
+        <div class="dialog-footer">
+          <button type="submit" value="cancel" class="btn btn-secondary" data-i18n="btnCancel">បោះបង់</button>
+          <button type="submit" value="save" class="btn btn-primary" data-i18n="btnSave">រក្សាទុក</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Native Modal Dialog: Delete Confirmation -->
+    <dialog id="deleteDialog" class="studio-dialog dialog-sm" closedby="any" aria-labelledby="deleteDialogTitle">
+      <div class="dialog-header">
+        <h1 id="deleteDialogTitle" class="dialog-title" data-i18n="deleteDialogTitle">លុបវីដេអូនេះ?</h1>
+      </div>
+      <form id="deleteForm" class="dialog-body" method="dialog">
+        <p class="dialog-desc" data-i18n="deleteDialogDesc">
+          វីដេអូនឹងត្រូវបញ្ជូនទៅ Recycle Bin របស់ Windows។
+        </p>
+        <p id="deleteFileName" class="delete-target-name"></p>
+        <div class="dialog-footer">
+          <button type="submit" value="cancel" class="btn btn-secondary" autofocus data-i18n="btnCancel">
+            បោះបង់
+          </button>
+          <button type="submit" value="delete" class="btn btn-danger" data-i18n="btnDelete">
+            លុប
+          </button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="../shared/utils.js"></script>
+    <script src="i18n.js"></script>
+    <script src="recorder.js"></script>
+    <script src="trimmer.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

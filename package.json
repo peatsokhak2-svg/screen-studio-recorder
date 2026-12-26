@@ -1,0 +1,27 @@
+{
+  "name": "khmer-screen-studio",
+  "productName": "Screen Studio",
+  "version": "1.0.0",
+  "description": "Windows desktop screen recorder with system audio, microphone, webcam PiP, hotkeys, and Khmer/English UI.",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/*.test.js",
+    "generate:icons": "node scripts/generate-icons.js",
+    "build:win": "npm run generate:icons && electron-builder --win",
+    "build:win-portable": "npm run generate:icons && electron-builder --win portable"
+  },
+  "keywords": [
+    "screen-recorder",
+    "windows",
+    "electron",
+    "webcam",
+    "khmer"
+  ],
+  "author": "Screen Studio",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.0"
+  }
+}
