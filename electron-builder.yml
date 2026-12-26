@@ -21,12 +21,15 @@ win:
       arch:
         - x64
   icon: assets/icon.ico
-  artifactName: "ScreenStudio-${version}-${arch}-${target}.${ext}"
 
 nsis:
+  artifactName: "ScreenStudio-Setup-${version}-${arch}.${ext}"
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
   shortcutName: Screen Studio
+
+portable:
+  artifactName: "ScreenStudio-Portable-${version}-${arch}.${ext}"

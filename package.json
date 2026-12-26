@@ -8,8 +8,8 @@
     "start": "electron .",
     "test": "node --test test/*.test.js",
     "generate:icons": "node scripts/generate-icons.js",
-    "build:win": "npm run generate:icons && electron-builder --win",
-    "build:win-portable": "npm run generate:icons && electron-builder --win portable"
+    "build:win": "npm run generate:icons && electron-builder --win --publish never",
+    "build:win-portable": "npm run generate:icons && electron-builder --win portable --publish never"
   },
   "keywords": [
     "screen-recorder",
